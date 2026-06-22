@@ -1,0 +1,34 @@
+name: "ArtisanConnect Security Gate"
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  security-scan:
+    name: Run Pre-Deploy Security Stack
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run Semgrep Code Scan
+        name: Semgrep Static Application Security Testing
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/python  # Scans FastAPI python code for hardcoded keys & flaws
+
+      - name: Run Snyk Dependency Check
+        uses: snyk/actions/python@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          command: test     # Scans requirements.txt for vulnerable packages
